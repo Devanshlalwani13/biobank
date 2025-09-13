@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biobank Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-database"></i>
+                <h2>Biobank</h2>
+            </div>
+            <nav class="navigation">
+                <ul>
+                    <li><a href="#dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="#search"><i class="fas fa-search"></i> Search & Retrieval</a></li>
+                    <li><a href="#cohort-builder"><i class="fas fa-users"></i> Cohort Builder</a></li>
+                    <li><a href="#annotation"><i class="fas fa-edit"></i> Annotation</a></li>
+                    <li><a href="#viewers"><i class="fas fa-eye"></i> Viewers</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <h1>Dashboard & Overview</h1>
+                <div class="dashboard-grid">
+                    <div class="widget">
+                        <h3>Case Statistics</h3>
+                        <canvas id="caseStatisticsChart"></canvas>
+                    </div>
+                    <div class="widget">
+                        <h3>Data Quality Indicators</h3>
+                        <div id="dataQualityIndicators"></div>
+                    </div>
+                    <div class="widget full-width">
+                        <h3>Logs & Audit Trail</h3>
+                        <table id="auditTrailTable">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search & Retrieval Section -->
+            <section id="search" class="content-section">
+                <h1>Search & Retrieval</h1>
+                <!-- Search View -->
+                <div id="search-view">
+                    <div class="search-tabs">
+                        <button class="search-tab-link active" data-tab="standard-search">Standard Search</button>
+                        <button class="search-tab-link" data-tab="smart-search">Smart Search</button>
+                    </div>
+
+                    <div id="standard-search" class="search-tab-content active">
+                        <div class="search-container">
+                            <input type="text" id="globalSearch" placeholder="Global Search (Patient ID, Demographics, Reports...)">
+                            <div class="faceted-search">
+                                <select id="organFilter">
+                                    <option value="">All Organs</option>
+                                    <option value="Breast">Breast</option>
+                                    <option value="Lung">Lung</option>
+                                    <option value="Brain">Brain</option>
+                                </select>
+                                <button id="searchButton"><i class="fas fa-search"></i> Search</button>
+                            </div>
+                        </div>
+                        <div class="search-results">
+                            <h3>Results</h3>
+                            <table id="searchResultsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Case ID</th>
+                                        <th>Patient Name</th>
+                                        <th>Cancer Type</th>
+                                        <th>Stage</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div id="smart-search" class="search-tab-content">
+                         <h3>Smart Search (Natural Language Query)</h3>
+                        <div class="nlq-container">
+                            <input type="text" placeholder="e.g., 'Show triple-negative breast cancer cases with BRCA1 mutation'">
+                            <button>Ask AI</button>
+                        </div>
+                        <p>Agentic workflows and cohort suggestions powered by AI.</p>
+                    </div>
+                </div>
+
+                <!-- Case Detail View (Initially Hidden) -->
+                <div id="case-detail-view" class="hidden">
+                    <button id="backToSearchBtn"><i class="fas fa-arrow-left"></i> Back to Search Results</button>
+                    <div class="case-header">
+                        <h2 id="case-detail-title"></h2>
+                        <div class="case-actions">
+                            <button id="downloadCaseBtn"><i class="fas fa-download"></i> Download</button>
+                            <button id="addToBucketBtn"><i class="fas fa-plus"></i> Add to Bucket</button>
+                        </div>
+                    </div>
+                    <div class="tabs">
+                        <button class="tab-link active" data-tab="demographics">Demographics</button>
+                        <button class="tab-link" data-tab="pathology">Histopathology</button>
+                        <button class="tab-link" data-tab="genomics">Genomics</button>
+                        <button class="tab-link" data-tab="timeline">Timeline View</button>
+                    </div>
+                    <div id="demographics" class="tab-content active"></div>
+                    <div id="pathology" class="tab-content"></div>
+                    <div id="genomics" class="tab-content"></div>
+                    <div id="timeline" class="tab-content"></div>
+                </div>
+            </section>
+            
+            <!-- Cohort Builder Section -->
+            <section id="cohort-builder" class="content-section">
+                <h1>Cohort Builder</h1>
+                <div class="cohort-builder-layout">
+                    <aside class="cohort-filters">
+                        <h3><i class="fas fa-filter"></i> Build Cohort</h3>
+                        
+                        <div class="filter-group">
+                            <label for="filterOrgan">Primary Site (Organ)</label>
+                            <select id="filterOrgan">
+                                <option value="all">All</option>
+                                <option value="Breast">Breast</option>
+                                <option value="Lung">Lung</option>
+                                <option value="Brain">Brain</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="filterDiagnosis">Diagnosis / Disease Type</label>
+                            <select id="filterDiagnosis" disabled>
+                                <option value="all">All</option>
+                                <!-- Options populated by JS -->
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="filterStage">Tumor Stage</label>
+                            <select id="filterStage">
+                                <option value="all">All</option>
+                                <option value="Stage I">Stage I</option>
+                                <option value="Stage II">Stage II</option>
+                                <option value="Stage III">Stage III</option>
+                                <option value="Stage IV">Stage IV</option>
+                            </select>
+                        </div>
+            
+                        <div class="filter-group">
+                            <label for="filterAge">Age at Diagnosis: <span id="ageValue">20 - 90</span></label>
+                            <div class="age-slider-container">
+                                <input type="range" id="filterAgeMin" min="20" max="90" value="20">
+                                <input type="range" id="filterAgeMax" min="20" max="90" value="90">
+                            </div>
+                        </div>
+            
+                        <div class="filter-summary">
+                            <h4><i class="fas fa-chart-pie"></i> Cohort Summary</h4>
+                            <p><strong><span id="caseCount">0</span></strong> Cases matching criteria</p>
+                            <p><strong><span id="fileCount">0</span></strong> Total data files available</p>
+                        </div>
+                    </aside>
+            
+                    <main class="cohort-results">
+                        <div class="cohort-results-header">
+                            <h2>Matching Cases</h2>
+                        </div>
+                        <div class="table-container">
+                            <table id="cohort-results-table">
+                                <thead>
+                                    <tr>
+                                        <th>Case ID</th>
+                                        <th>Organ</th>
+                                        <th>Diagnosis</th>
+                                        <th>Stage</th>
+                                        <th>Age</th>
+                                        <th>Available Files</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Results populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </main>
+                </div>
+            </section>
+            
+            <section id="annotation" class="content-section"><h1>Annotation</h1></section>
+            <section id="viewers" class="content-section"><h1>Viewers</h1></section>
+        </main>
+    </div>
+
+    <!-- Add to Bucket Modal -->
+    <div id="bucketModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>Add Case to Bucket</h3>
+            <label for="existingBuckets">Add to Existing Bucket:</label>
+            <select id="existingBuckets">
+                <option value="Triple-Negative Cohort">Triple-Negative Cohort</option>
+                <option value="High-Risk Lung Cancer">High-Risk Lung Cancer</option>
+            </select>
+            <p>Or</p>
+            <label for="newBucketName">Create a New Bucket:</label>
+            <input type="text" id="newBucketName" placeholder="New bucket name...">
+            <button id="confirmAddToBucketBtn">Confirm</button>
+        </div>
+    </div>
+
+    <!-- Viewer Modal -->
+    <div id="viewerModal" class="modal">
+        <div class="modal-content viewer-modal-content">
+            <span class="close-btn">&times;</span>
+            <h3 id="viewer-title">File Viewer</h3>
+            <div class="viewer-container">
+                <div class="viewer-main-panel">
+                    <img src="https://via.placeholder.com/800x600.png?text=WSI+Slide+Placeholder" alt="Viewer Content" id="viewer-image">
+                </div>
+                <div class="viewer-tools">
+                    <h4>Annotation Tools</h4>
+                    <button><i class="fas fa-vector-square"></i> Draw Box</button>
+                    <button><i class="fas fa-draw-polygon"></i> Polygon</button>
+                    <button><i class="fas fa-tag"></i> Add Tag</button>
+                    <button><i class="fas fa-ruler"></i> Measure</button>
+                    <button class="save-btn"><i class="fas fa-save"></i> Save Annotation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
